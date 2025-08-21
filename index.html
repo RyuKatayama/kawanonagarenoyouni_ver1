@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>川の流れのように - 圏論的解釈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide-container {
+            width: 11.7in;
+            height: 8.3in;
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            display: none;
+        }
+
+        .slide-container.active {
+            display: block;
+        }
+
+        .slide {
+            padding: 60px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 42px;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 32px;
+            color: #34495e;
+            margin-bottom: 25px;
+            border-left: 6px solid #e74c3c;
+            padding-left: 20px;
+        }
+
+        h3 {
+            font-size: 24px;
+            color: #2980b9;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        h4 {
+            font-size: 20px;
+            color: #8e44ad;
+            margin-bottom: 10px;
+        }
+
+        .category-math {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #17a2b8;
+            font-size: 16px;
+        }
+
+        .beauty-points {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .beauty-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .beauty-points li {
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .beauty-points li:before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .mapping {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        .mapping-left, .mapping-right {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            width: 40%;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .mapping-arrow {
+            font-size: 24px;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            padding: 12px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: #34495e;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .title-slide {
+            text-align: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .title-slide h1 {
+            font-size: 48px;
+            margin-bottom: 30px;
+            color: white;
+            border-bottom: 3px solid white;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .meta-info {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        .download-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 12px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <a href="#" class="download-btn" onclick="downloadHTML()">
+        📥 HTMLダウンロード
+    </a>
+
+    <!-- Slide 1: Title -->
+    <div class="slide-container active">
+        <div class="slide title-slide">
+            <div class="slide-number">1 / 8</div>
+            <h1>「川の流れのように」</h1>
+            <div class="subtitle">圏論的解釈による人生の深層的美の発見</div>
+            <div class="meta-info">
+                歌詞の圏 ⟷ 人生の圏の対応構造分析<br>
+                多重的意味と美の層の探究
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: 第1層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">2 / 8</div>
+            <h2>第1層：時間認識の圏論的構造</h2>
+            
+            <h3>「知らず知らず歩んできた道」の概念</h3>
+            
+            <div class="category-math">
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+無意識の連続 ────→ 日常の積み重ね
+      ↓自然変換↓
+潜在的な導き ────→ 運命の顕現
+      ↓同型射↓
+必然的な軌跡 ────→ 個人史の形成
+            </div>
+            
+            <div class="beauty-points">
+                <h4>多重的意味の発見</h4>
+                <ul>
+                    <li><strong>第1の美</strong>：無意識が意識を超えて形成する人生の全体性</li>
+                    <li><strong>第2の美</strong>：小さな選択の集積が大きな物語を紡ぐ創発性</li>
+                    <li><strong>第3の美</strong>：振り返って初めて見える道筋の必然性</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: 第2層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">3 / 8</div>
+            <h2>第2層：空間認識の圏論的構造</h2>
+            
+            <h3>「振り返れば遠い故郷」の概念</h3>
+            
+            <div class="category-math">
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+物理的距離 ────→ 時間的隔たり
+      ↓関手F↓
+心理的距離 ────→ 成長の証明
+      ↓自然変換η↓
+存在の原点 ────→ アイデンティティの根源
+            </div>
+            
+            <div class="beauty-points">
+                <h4>多重的美の層</h4>
+                <ul>
+                    <li><strong>空間的美</strong>：物理的距離が心の距離を生む逆説</li>
+                    <li><strong>時間的美</strong>：過去が現在を照らし出す再帰性</li>
+                    <li><strong>存在的美</strong>：離れることで見える本質的つながり</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: 第3層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">4 / 8</div>
+            <h2>第3層：道の多様性の圏論的構造</h2>
+            
+            <h3>「でこぼこ道や曲がりくねった道」の概念</h3>
+            
+            <div class="category-math">
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+道の形状   ────→ 経験の質
+      ↓米田埋め込み↓
+困難の表象 ────→ 成長の契機
+      ↓高次関手↓
+迂回の価値 ────→ 豊かさの源泉
+            </div>
+            
+            <div class="beauty-points">
+                <h4>発見される美の重層性</h4>
+                <ul>
+                    <li><strong>形態的美</strong>：直線でない道が持つ造形的豊かさ</li>
+                    <li><strong>過程的美</strong>：困難が人格を彫琢する芸術性</li>
+                    <li><strong>価値的美</strong>：効率を超えた人生の深み</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: 第4層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">5 / 8</div>
+            <h2>第4層：生命の本質の圏論的構造</h2>
+            
+            <h3>「生きることは旅すること」の概念</h3>
+            
+            <div class="category-math">
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+存在の定義 ≅≅≅≅≅≅≅ 移動の本質
+    （圏同値として）
+静と動の統一 ────→ 変化の中の不変
+終わりなき過程 ───→ 開かれた可能性
+            </div>
+            
+            <div class="beauty-points">
+                <h4>哲学的美の三層</h4>
+                <ul>
+                    <li><strong>存在論的美</strong>：「在る」ことと「成る」ことの一致</li>
+                    <li><strong>認識論的美</strong>：旅として生を理解する知恵</li>
+                    <li><strong>価値論的美</strong>：過程自体が目的となる充足</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: 第5層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">6 / 8</div>
+            <h2>第5層：自然との合一の圏論的構造</h2>
+            
+            <h3>「川の流れのようにゆるやかに」の概念</h3>
+            
+            <div class="category-math">
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+自然の摂理 ────→ 人生の自然性
+      ↓同型射↓
+無為の流れ ────→ あるがままの受容
+      ↓極限↓
+究極の調和 ────→ 悟りの境地
+            </div>
+            
+            <div class="beauty-points">
+                <h4>統合的美の発見</h4>
+                <ul>
+                    <li><strong>リズムの美</strong>：自然のテンポと人生のテンポの共鳴</li>
+                    <li><strong>受容の美</strong>：抵抗しない生き方の優雅さ</li>
+                    <li><strong>統一の美</strong>：個と全体が融合する瞬間</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: 最終層 -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">7 / 8</div>
+            <h2>最終層：永遠性への収束</h2>
+            
+            <h3>「とめどなく」の概念</h3>
+            
+            <div class="category-math">
+無限の射の合成：f∞ = ... ∘ fn ∘ ... ∘ f2 ∘ f1
+
+歌詞の圏              人生の圏
+━━━━━━━━━━━━━━━━━━━━━━━━━
+無限の継続 ────→ 生命の連続性
+永遠の流れ ────→ 世代を超えた継承
+循環する時 ────→ 輪廻的理解
+            </div>
+            
+            <div class="beauty-points">
+                <h4>永遠性の美的構造</h4>
+                <ul>
+                    <li><strong>継続の美</strong>：終わりなき流れの壮大さ</li>
+                    <li><strong>継承の美</strong>：個を超えた生命の営み</li>
+                    <li><strong>循環の美</strong>：始まりと終わりの融合</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: 統合まとめ -->
+    <div class="slide-container">
+        <div class="slide">
+            <div class="slide-number">8 / 8</div>
+            <h2>圏論的統合：美の多重共鳴構造</h2>
+            
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>発見された究極の美</h4>
+                    個々のフレーズが持つ意味の深さ、フレーズ間の有機的なつながり、全体として立ち現れる人生の全体像
+                </div>
+                <div class="summary-item">
+                    <h4>数学的構造の優美さ</h4>
+                    それを包み込む圏論的構造の美しさが、歌詞の意味を多層的に照射する
+                </div>
+            </div>
+            
+            <div class="category-math">
+トポス（意味の場）の形成：
+各層は独立しながらも、自然変換によって調和的に結合し、
+人生の多面的な美しさを立体的に浮かび上がらせる
+            </div>
+            
+            <div class="beauty-points">
+                <h4>結論</h4>
+                <ul>
+                    <li>「川の流れのように」は単なる歌詞を超えて、人生の本質を圏論的に表現した<strong>詩的哲学</strong></li>
+                    <li>感情と論理の融合による新たな人生理解の地平</li>
+                    <li>美的体験と数学的構造の統一的把握</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 前へ</button>
+        <span id="slideInfo" style="padding: 12px 20px; font-weight: bold;">1 / 8</span>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">次へ →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('slideInfo').textContent = `${currentSlide + 1} / ${totalSlides}`;
+            
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            if (direction === 1 && currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            } else if (direction === -1 && currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function downloadHTML() {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '川の流れのように_圏論的解釈_プレゼンテーション.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 初期化
+        showSlide(0);
+
+        // キーボードナビゲーション
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+    </script>
+</body>
+</html>
